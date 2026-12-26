@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Prioritized tasks</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                display: flex;
+                min-height: 100vh;
+                margin: 0;
+                background: #f5f6fa;
+                color: #1f2937;
+                font-family: Inter, "Segoe UI", sans-serif;
+            }
+            #sidebar {
+                width: 220px;
+                min-height: 100vh;
+                flex: 0 0 220px;
+                padding: 28px 16px;
+                background: #1f2937;
+            }
+            .brand {
+                padding: 0 12px 20px;
+                color: #fff;
+                font-size: 20px;
+                font-weight: 700;
+            }
+            nav {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            nav a {
+                display: block;
+                padding: 12px;
+                border-radius: 10px;
+                color: #cbd5e1;
+                font-size: 15px;
+                font-weight: 500;
+                text-decoration: none;
+            }
+            nav a.active,
+            nav a:hover {
+                background: #374151;
+                color: #fff;
+            }
+            nav a.active {
+                font-weight: 600;
+            }
+            main {
+                display: flex;
+                min-width: 0;
+                flex: 1;
+                flex-direction: column;
+                gap: 24px;
+                padding: 32px;
+            }
+            h1 {
+                margin: 0;
+                font-size: 28px;
+            }
+            .empty-state {
+                padding: 20px;
+                border-radius: 14px;
+                background: #fff;
+                box-shadow: 0 1px 3px #0000001a;
+                color: #4b5563;
+                font-size: 15px;
+                line-height: 1.5;
+            }
+            @media (max-width: 599px) {
+                #sidebar {
+                    position: fixed;
+                    z-index: 2;
+                    right: 0;
+                    bottom: 0;
+                    left: 0;
+                    width: 100%;
+                    min-height: 0;
+                    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+                    border-top: 1px solid #374151;
+                }
+                .brand {
+                    display: none;
+                }
+                nav {
+                    flex-direction: row;
+                    justify-content: space-around;
+                }
+                nav a {
+                    flex: 1;
+                    text-align: center;
+                }
+                main {
+                    gap: 20px;
+                    padding: 24px 16px 96px;
+                }
+                h1 {
+                    font-size: 24px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <aside id="sidebar">
+            <div class="brand">Tasks</div>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Board</a>
+                <a href="priority.html" class="active" aria-current="page">Prioritized</a>
+            </nav>
+        </aside>
+        <main>
+            <h1>Prioritized tasks</h1>
+            <div class="empty-state">
+                Priority details are not available in this task manager yet.
+            </div>
+        </main>
+    </body>
+</html>

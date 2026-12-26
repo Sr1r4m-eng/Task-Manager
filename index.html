@@ -1,175 +1,296 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <title>Simple task manager</title>
-
-    </head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        head{
-            font-family: "Segoe UI", sans-serif;
-        }
-        body{
-            display: flex;
-            margin: 0;
-            background: white;
-            text-align: center;
-        }
-        #main-content{
-            width: 70%;
-            padding: 20px;
-            margin: 30px;
-        }
-        #sidebar{
-            width: 220px;
-            height: 100vh;
-            background-color: #1f2937;
-            padding: 20px;
+        * {
             box-sizing: border-box;
         }
-        #prioritized{
-            margin-top: 20px;
-        }
-        #prioritized a{
-            text-decoration: none;
-            color: white;
-            font-size: 18px;
-            font-weight: 500;
-            display: block;
-        }
-        #main-content{
-            flex: 1;
-            padding: 30px;
-
-        }
-        #box{
-            background-color: white;
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: 0px 2px 8px rgba(0,0,0,0.08);
-            margin-bottom: 20px;
-        }
-        #box h1{
+        body {
+            display: flex;
+            min-height: 100vh;
             margin: 0;
+            background: #f5f6fa;
             color: #1f2937;
+            font-family: Inter, "Segoe UI", sans-serif;
         }
-        #container{
-            background-color: white;
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: 0px 2px 8px rgba(0,0,0,0.08);
-            margin-bottom: 20px;
-
+        #sidebar {
+            width: 220px;
+            min-height: 100vh;
+            flex: 0 0 220px;
+            padding: 28px 16px;
+            background: #1f2937;
         }
-        #taskInput{
+        .brand {
+            padding: 0 12px 20px;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        #prioritized {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #prioritized a {
+            display: block;
             padding: 12px;
-            width: 250px;
+            border-radius: 10px;
+            color: #cbd5e1;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        #prioritized a.active,
+        #prioritized a:hover {
+            background: #374151;
+            color: #fff;
+        }
+        #prioritized a.active {
+            font-weight: 600;
+        }
+        #prioritized h2 {
+            margin: 0;
+            font-size: inherit;
+            font-weight: inherit;
+        }
+        #main-content {
+            display: flex;
+            min-width: 0;
+            flex: 1;
+            flex-direction: column;
+            gap: 24px;
+            padding: 32px;
+        }
+        #box,
+        #container {
+            margin: 0;
+            padding: 0;
+        }
+        #box h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        #container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 1px 3px #0000001a;
+        }
+        #container p {
+            width: 100%;
+            margin: 0 0 2px;
+            color: #4b5563;
+            font-size: 13px;
+        }
+        #taskInput {
+            min-width: 0;
+            min-height: 44px;
+            flex: 1 1 240px;
+            margin: 0;
+            padding: 12px;
             border: 1px solid #d1d5db;
             border-radius: 10px;
-            outline: none;
-            margin-right: 10px;
-
+            outline-color: #4338ca;
+            font: 16px Inter, "Segoe UI", sans-serif;
         }
-        #text-box{
-            display: flex;
+        button {
+            min-height: 38px;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 9px;
+            color: #374151;
+            background: #eef0f5;
+            font: 500 13px Inter, "Segoe UI", sans-serif;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        button:hover {
+            background: #e0e3eb;
+        }
+        .add-btn {
+            min-height: 44px;
+            padding: 0 22px;
+            background: #4338ca;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .add-btn:hover {
+            background: #3730a3;
+        }
+        #text-box {
+            display: grid;
+            min-width: 0;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
             gap: 20px;
-
         }
-        #text-box{
-            display: flex;
-            background-color: rgb(232, 230, 217);
-            justify-content: space-around;
-            padding: 20px;
-            margin: 10px;
-            list-style-type: none;
-        }
-        #todo{
-            padding: 30px;
-            margin: 40px;
-            width: 60%;
-            box-shadow: 2px 2px 10px gray;
-            background-color: rgb(176, 228, 160);
-            list-style-type: none;
-            flex: 1;
-            background-color: rgb(251, 251, 251);
+        #todo,
+        #inprogress,
+        #compl {
+            min-width: 0;
+            min-height: 280px;
+            margin: 0;
+            padding: 16px;
             border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0px 2px 8px rgba(0,0,0,0.08); 
-            min-height: 400px;
+            background: #e9ebf2;
         }
-        #inprogress{
-            padding: 30px;
-            margin: 40px;
-            width: 60%;
-            box-shadow: 2px 2px 10px gray;
-            background-color: rgb(230, 157, 85);
-            list-style-type: none;
-            flex: 1;
-            background-color: rgb(251, 251, 251);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0px 2px 8px rgba(0,0,0,0.08); 
-            min-height: 400px;
-        }
-        #compl{
-            padding: 30px;
-            margin: 40px;
-            width: 60%;
-            box-shadow: 2px 2px 10px gray;
-            background-color: rgb(85, 230, 157);
-            list-style-type: none;
-            flex: 1;
-            background-color: rgb(251, 251, 251);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0px 2px 8px rgba(0,0,0,0.08); 
-            min-height: 400px;
-        }
-        #to-do, #in-progress, #completed{
-            list-style-type: none;
-        }
-        li{
-            background-color: rgb(239, 243, 238);
-            padding: 12px;
-            margin-bottom: 12px;
-            border-radius: 12px;
+        #todo > p,
+        #inprogress > p,
+        #compl > p {
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .column-count {
+            display: inline-flex;
+            min-width: 24px;
+            height: 24px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 7px;
+            border-radius: 99px;
+            background: #dce0e9;
+            color: #4b5563;
+            font-size: 12px;
+        }
+        #to-do,
+        #in-progress,
+        #completed {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        #to-do li,
+        #in-progress li,
+        #completed li {
+            display: flex;
             flex-wrap: wrap;
-            box-shadow: 0px 1px 4px rgba(0,0,0,0,0.5);
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 1px 3px #0000001a;
+            overflow-wrap: anywhere;
         }
-        button{
-            border-radius: 100px;
-            background-color: rgb(176, 228, 160);
-            box-shadow: 2px 2px 10px gray;
-            transition: 0.2s ease;
+        #completed li {
+            color: #4b5563;
+            text-decoration: line-through;
         }
-        button:hover{
-            transform: scale(1.1);
+        .start-btn,
+        .complete-btn {
+            background: #eef0f5;
         }
-        .add-btn{
-            background-color: yellow;
+        .delete-btn {
+            margin-left: auto;
+            background: #fee2e2;
+            color: #991b1b;
         }
-        .start-btn{
-            background-color: rgb(68, 68, 236);
+        .status-tabs {
+            display: none;
         }
-        .complete-btn{
-            background-color: rgb(68, 236, 68);
+        @media (max-width: 900px) and (min-width: 600px) {
+            #main-content {
+                padding: 24px;
+            }
+            #text-box {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            #compl {
+                grid-column: 1 / -1;
+            }
         }
-        .delete-btn{
-            background-color: rgb(236, 68, 68);
+        @media (max-width: 599px) {
+            #sidebar {
+                position: fixed;
+                z-index: 2;
+                right: 0;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                min-height: 0;
+                padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+                border-top: 1px solid #374151;
+            }
+            .brand {
+                display: none;
+            }
+            #prioritized {
+                flex-direction: row;
+                justify-content: space-around;
+            }
+            #prioritized a {
+                flex: 1;
+                text-align: center;
+            }
+            #main-content {
+                gap: 20px;
+                padding: 24px 16px 96px;
+            }
+            #box h1 {
+                font-size: 24px;
+            }
+            #taskInput {
+                flex-basis: 100%;
+            }
+            #container .add-btn {
+                flex: 1;
+            }
+            .status-tabs {
+                display: flex;
+                gap: 8px;
+                overflow-x: auto;
+            }
+            .status-tabs button {
+                flex: 1 0 auto;
+                padding: 9px 10px;
+            }
+            .status-tabs button[aria-selected="true"] {
+                background: #4338ca;
+                color: #fff;
+            }
+            #text-box {
+                display: block;
+            }
+            #todo,
+            #inprogress,
+            #compl {
+                display: none;
+                min-height: 280px;
+            }
+            #todo.mobile-active,
+            #inprogress.mobile-active,
+            #compl.mobile-active {
+                display: block;
+            }
         }
-
     </style>
+    </head>
 
     
 
     <body>
         <div id = "sidebar">
+            <div class="brand">Tasks</div>
             <div id = "prioritized">
-                <a href = "index.html">Home</a>
-                <a href = "priority.html"><h2>Prioritized tasks</h2></a>
+                <a href = "index.html" class="active">Board</a>
+                <a href = "priority.html">Prioritized</a>
             </div>
         </div>
 
@@ -185,19 +306,25 @@
             </div>
 
 
+            <div class="status-tabs" role="tablist" aria-label="Task status">
+                <button type="button" role="tab" data-column="todo" aria-selected="true">To do</button>
+                <button type="button" role="tab" data-column="inprogress" aria-selected="false">In progress</button>
+                <button type="button" role="tab" data-column="compl" aria-selected="false">Done</button>
+            </div>
+
             <div id = "text-box">
-                <div id = "todo">
-                    <p>Tasks to do</p>
+                <div id = "todo" class="mobile-active">
+                    <p>Tasks to do <span class="column-count" id="todo-count">0</span></p>
                     <ul id = "to-do"></ul>
                 </div>
 
                 <div id = "inprogress">
-                    <p>In progress tasks</p>
+                    <p>In progress tasks <span class="column-count" id="inprogress-count">0</span></p>
                     <ul id = "in-progress"></ul>
                 </div>
 
                 <div id = "compl">
-                    <p>Completed tasks</p>
+                    <p>Completed tasks <span class="column-count" id="completed-count">0</span></p>
                     <ul id = "completed"></ul>
                 </div>
             </div>
@@ -242,6 +369,35 @@
                         if(event.key == "Enter"){
                             addTask();
                         }
+                    });
+
+                    var taskColumns = [
+                        {list: document.getElementById("to-do"), count: document.getElementById("todo-count")},
+                        {list: document.getElementById("in-progress"), count: document.getElementById("inprogress-count")},
+                        {list: document.getElementById("completed"), count: document.getElementById("completed-count")}
+                    ];
+                    function updateTaskCounts(){
+                        taskColumns.forEach(function(column){
+                            column.count.textContent = column.list.children.length;
+                        });
+                    }
+                    var countObserver = new MutationObserver(updateTaskCounts);
+                    taskColumns.forEach(function(column){
+                        countObserver.observe(column.list, {childList: true});
+                    });
+                    updateTaskCounts();
+
+                    var statusTabs = document.querySelectorAll(".status-tabs [data-column]");
+                    statusTabs.forEach(function(tab){
+                        tab.addEventListener("click", function(){
+                            var selectedColumn = document.getElementById(tab.dataset.column);
+                            document.querySelectorAll("#text-box > div").forEach(function(column){
+                                column.classList.toggle("mobile-active", column === selectedColumn);
+                            });
+                            statusTabs.forEach(function(otherTab){
+                                otherTab.setAttribute("aria-selected", otherTab === tab ? "true" : "false");
+                            });
+                        });
                     });
                 
             </script>
