@@ -74,6 +74,27 @@
             margin: 0;
             font-size: 28px;
         }
+        #progress-summary {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+            color: #4b5563;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .progress-track {
+            height: 8px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #e1e4ec;
+        }
+        #progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: #16a34a;
+            transition: width 0.3s ease;
+        }
         #container {
             display: flex;
             flex-wrap: wrap;
@@ -140,8 +161,18 @@
             min-height: 280px;
             margin: 0;
             padding: 16px;
+            border-top: 4px solid transparent;
             border-radius: 16px;
             background: #e9ebf2;
+        }
+        #todo {
+            border-top-color: #3b82f6;
+        }
+        #inprogress {
+            border-top-color: #f59e0b;
+        }
+        #compl {
+            border-top-color: #22c55e;
         }
         #todo > p,
         #inprogress > p,
@@ -166,6 +197,25 @@
             color: #4b5563;
             font-size: 12px;
         }
+        #todo .column-count {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        #inprogress .column-count {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        #compl .column-count {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .empty-state {
+            margin: 20px 4px;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: center;
+        }
         #to-do,
         #in-progress,
         #completed {
@@ -188,6 +238,51 @@
             background: #fff;
             box-shadow: 0 1px 3px #0000001a;
             overflow-wrap: anywhere;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        #to-do li:hover,
+        #in-progress li:hover,
+        #completed li:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px #00000014;
+        }
+        .card-enter {
+            animation: card-enter 0.28s ease-out both;
+        }
+        .card-exit {
+            animation: card-exit 0.18s ease-in both;
+            pointer-events: none;
+        }
+        @keyframes card-enter {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes card-exit {
+            to {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+        }
+        .confetti-piece {
+            position: fixed;
+            z-index: 5;
+            width: 8px;
+            height: 12px;
+            border-radius: 2px;
+            pointer-events: none;
+            animation: confetti-burst 0.7s ease-out forwards;
+        }
+        @keyframes confetti-burst {
+            to {
+                opacity: 0;
+                transform: translate(var(--x), var(--y)) rotate(var(--rotation));
+            }
         }
         #completed li {
             color: #4b5563;
@@ -280,6 +375,16 @@
                 display: block;
             }
         }
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
     </head>
 
@@ -297,6 +402,12 @@
         <div id = "main-content">
             <div id = "box">
                 <h1>Simple Task Manager</h1>
+                <div id="progress-summary">
+                    <span id="progress-label">0 of 0 done</span>
+                    <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+                        <div id="progress-fill"></div>
+                    </div>
+                </div>
             </div>
 
             <div id = "container">
@@ -315,90 +426,212 @@
             <div id = "text-box">
                 <div id = "todo" class="mobile-active">
                     <p>Tasks to do <span class="column-count" id="todo-count">0</span></p>
+                    <div class="empty-state" id="todo-empty">Nothing waiting yet. Add a task to get started.</div>
                     <ul id = "to-do"></ul>
                 </div>
 
                 <div id = "inprogress">
                     <p>In progress tasks <span class="column-count" id="inprogress-count">0</span></p>
+                    <div class="empty-state" id="inprogress-empty">You're all caught up here. Start a task when you're ready.</div>
                     <ul id = "in-progress"></ul>
                 </div>
 
                 <div id = "compl">
                     <p>Completed tasks <span class="column-count" id="completed-count">0</span></p>
+                    <div class="empty-state" id="completed-empty">No finished tasks yet. Keep going!</div>
                     <ul id = "completed"></ul>
                 </div>
             </div>
             
 
             <script>
-                function addTask(){
-                        var tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-
-                        var inputTask = document.getElementById("taskInput").value;
-                        tasks.push(inputTask);
-                        localStorage.setItem("tasks", JSON.stringify(tasks));
-                        document.getElementById("taskInput").value = "";
-                        var li = document.createElement("li");
-                        li.textContent = inputTask;
-                        var button = document.createElement("button");
-                        button.textContent = "Delete";
-                        button.className = "delete-btn";
-                        button.onclick = function(){
-                            li.remove();
-                        }
-
-                        document.getElementById("to-do").appendChild(li).appendChild(button);
-                        var start = document.createElement("button");
-                        start.textContent = "Start task";
-                        start.className = "start-btn";
-                        start.onclick = function(){
-                            document.getElementById("in-progress").appendChild(li).removeChild(start);
-                        }
-
-                        document.getElementById("to-do").appendChild(li).appendChild(start);
-                        var complete = document.createElement("button");
-                        complete.textContent = "complete task";
-                        complete.className = "complete-btn";
-                        complete.onclick = function(){
-                            document.getElementById("completed").appendChild(li).removeChild(complete);
-                        }
-                        document.getElementById("to-do").appendChild(li).appendChild(complete);
+                var taskColumns = [
+                    {status: "todo", list: document.getElementById("to-do"), count: document.getElementById("todo-count"), empty: document.getElementById("todo-empty")},
+                    {status: "inprogress", list: document.getElementById("in-progress"), count: document.getElementById("inprogress-count"), empty: document.getElementById("inprogress-empty")},
+                    {status: "completed", list: document.getElementById("completed"), count: document.getElementById("completed-count"), empty: document.getElementById("completed-empty")}
+                ];
+                var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                var nextTaskId = 0;
+                var savedTasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+                if (!Array.isArray(savedTasks)) {
+                    throw new Error("Saved tasks must be an array.");
+                }
+                var tasks = savedTasks.map(function(task){
+                    if (typeof task === "string") {
+                        return {id: createTaskId(), text: task, status: "todo"};
                     }
-                    console.log(localStorage.getItem("tasks"));
-                    document.getElementById("taskInput").addEventListener("keypress", function(event){
-                        if(event.key == "Enter"){
-                            addTask();
-                        }
-                    });
-
-                    var taskColumns = [
-                        {list: document.getElementById("to-do"), count: document.getElementById("todo-count")},
-                        {list: document.getElementById("in-progress"), count: document.getElementById("inprogress-count")},
-                        {list: document.getElementById("completed"), count: document.getElementById("completed-count")}
-                    ];
-                    function updateTaskCounts(){
-                        taskColumns.forEach(function(column){
-                            column.count.textContent = column.list.children.length;
-                        });
+                    if (!task || typeof task.text !== "string" || !["todo", "inprogress", "completed"].includes(task.status)) {
+                        throw new Error("A saved task has an invalid format.");
                     }
-                    var countObserver = new MutationObserver(updateTaskCounts);
+                    return {id: task.id || createTaskId(), text: task.text, status: task.status};
+                });
+
+                function createTaskId(){
+                    nextTaskId += 1;
+                    return Date.now().toString(36) + "-" + nextTaskId;
+                }
+
+                function saveTasks(){
+                    localStorage.setItem("tasks", JSON.stringify(tasks));
+                }
+
+                function updateTaskSummary(){
                     taskColumns.forEach(function(column){
-                        countObserver.observe(column.list, {childList: true});
+                        var count = tasks.filter(function(task){ return task.status === column.status; }).length;
+                        column.count.textContent = count;
+                        column.empty.hidden = count > 0;
                     });
-                    updateTaskCounts();
+                    var completedCount = tasks.filter(function(task){ return task.status === "completed"; }).length;
+                    var totalCount = tasks.length;
+                    var progress = document.querySelector(".progress-track");
+                    document.getElementById("progress-label").textContent = completedCount + " of " + totalCount + " done";
+                    progress.setAttribute("aria-valuemax", totalCount);
+                    progress.setAttribute("aria-valuenow", completedCount);
+                    document.getElementById("progress-fill").style.width = totalCount ? (completedCount / totalCount * 100) + "%" : "0%";
+                }
 
-                    var statusTabs = document.querySelectorAll(".status-tabs [data-column]");
-                    statusTabs.forEach(function(tab){
-                        tab.addEventListener("click", function(){
-                            var selectedColumn = document.getElementById(tab.dataset.column);
-                            document.querySelectorAll("#text-box > div").forEach(function(column){
-                                column.classList.toggle("mobile-active", column === selectedColumn);
-                            });
-                            statusTabs.forEach(function(otherTab){
-                                otherTab.setAttribute("aria-selected", otherTab === tab ? "true" : "false");
-                            });
+                function makeButton(label, className, action){
+                    var button = document.createElement("button");
+                    button.type = "button";
+                    button.textContent = label;
+                    button.className = className;
+                    button.addEventListener("click", action);
+                    return button;
+                }
+
+                function createTaskCard(task, animate){
+                    var item = document.createElement("li");
+                    item.dataset.taskId = task.id;
+                    item.appendChild(document.createTextNode(task.text));
+                    item.appendChild(makeButton("Delete", "delete-btn", function(){
+                        deleteTask(task, item);
+                    }));
+                    if (task.status === "todo") {
+                        item.appendChild(makeButton("Start task", "start-btn", function(){
+                            moveTask(task, "inprogress");
+                        }));
+                    }
+                    if (task.status !== "completed") {
+                        item.appendChild(makeButton("Complete task", "complete-btn", function(){
+                            moveTask(task, "completed");
+                        }));
+                    }
+                    if (animate && !reducedMotion) {
+                        item.classList.add("card-enter");
+                        item.addEventListener("animationend", function(){
+                            item.classList.remove("card-enter");
+                        }, {once: true});
+                    }
+                    return item;
+                }
+
+                function renderTask(task, animate){
+                    var column = taskColumns.find(function(candidate){ return candidate.status === task.status; });
+                    column.list.appendChild(createTaskCard(task, animate));
+                }
+
+                function deleteTask(task, item){
+                    tasks = tasks.filter(function(candidate){ return candidate.id !== task.id; });
+                    saveTasks();
+                    updateTaskSummary();
+                    if (reducedMotion) {
+                        item.remove();
+                        return;
+                    }
+                    item.classList.add("card-exit");
+                    window.setTimeout(function(){ item.remove(); }, 200);
+                }
+
+                function moveTask(task, status){
+                    var previousStatus = task.status;
+                    var previousCard = null;
+                    taskColumns.some(function(column){
+                        previousCard = Array.prototype.find.call(column.list.children, function(card){
+                            return card.dataset.taskId === String(task.id);
+                        });
+                        return Boolean(previousCard);
+                    });
+                    if (!previousCard) {
+                        throw new Error("Could not find the task card to move.");
+                    }
+                    var destination = taskColumns.find(function(column){ return column.status === status; });
+                    if (!destination) {
+                        throw new Error("Could not find the destination task column.");
+                    }
+                    task.status = status;
+                    saveTasks();
+                    var nextCard = createTaskCard(task, false);
+                    destination.list.appendChild(nextCard);
+                    previousCard.remove();
+                    updateTaskSummary();
+                    if (status === "completed" && previousStatus !== "completed") {
+                        showConfetti();
+                    }
+                }
+
+                function showConfetti(){
+                    if (reducedMotion) {
+                        return;
+                    }
+                    var bounds = document.getElementById("compl").getBoundingClientRect();
+                    var originX = bounds.left + bounds.width / 2;
+                    var originY = bounds.top + 36;
+                    var colors = ["#3b82f6", "#f59e0b", "#22c55e", "#ec4899", "#8b5cf6"];
+                    for (var index = 0; index < 18; index += 1) {
+                        var piece = document.createElement("span");
+                        var angle = Math.PI * 2 * index / 18;
+                        var distance = 35 + Math.random() * 55;
+                        piece.className = "confetti-piece";
+                        piece.setAttribute("aria-hidden", "true");
+                        piece.style.left = originX + "px";
+                        piece.style.top = originY + "px";
+                        piece.style.backgroundColor = colors[index % colors.length];
+                        piece.style.setProperty("--x", Math.cos(angle) * distance + "px");
+                        piece.style.setProperty("--y", Math.sin(angle) * distance + "px");
+                        piece.style.setProperty("--rotation", (Math.random() * 540 - 270) + "deg");
+                        document.body.appendChild(piece);
+                        window.setTimeout(function(confetti){ confetti.remove(); }, 750, piece);
+                    }
+                }
+
+                function addTask(){
+                    var input = document.getElementById("taskInput");
+                    var inputTask = input.value.trim();
+                    if (!inputTask) {
+                        input.focus();
+                        return;
+                    }
+                    var task = {id: createTaskId(), text: inputTask, status: "todo"};
+                    tasks.push(task);
+                    saveTasks();
+                    input.value = "";
+                    renderTask(task, true);
+                    updateTaskSummary();
+                }
+
+                tasks.forEach(function(task){ renderTask(task, false); });
+                updateTaskSummary();
+                if (savedTasks.some(function(task){ return typeof task === "string"; })) {
+                    saveTasks();
+                }
+                document.getElementById("taskInput").addEventListener("keydown", function(event){
+                    if (event.key === "Enter") {
+                        addTask();
+                    }
+                });
+
+                var statusTabs = document.querySelectorAll(".status-tabs [data-column]");
+                statusTabs.forEach(function(tab){
+                    tab.addEventListener("click", function(){
+                        var selectedColumn = document.getElementById(tab.dataset.column);
+                        document.querySelectorAll("#text-box > div").forEach(function(column){
+                            column.classList.toggle("mobile-active", column === selectedColumn);
+                        });
+                        statusTabs.forEach(function(otherTab){
+                            otherTab.setAttribute("aria-selected", otherTab === tab ? "true" : "false");
                         });
                     });
+                });
                 
             </script>
         </div>
